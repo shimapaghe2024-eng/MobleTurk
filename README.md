@@ -7,7 +7,18 @@
 ```bash
 python -m venv venv && source venv/bin/activate      # ویندوز: venv\Scripts\activate
 pip install -r requirements.txt
-python manage.py makemigrations accounts core shop gallery
+python manage.py runserver
+```
+
+ساده‌ترین راه همین است: `runserver` اگر دیتابیس آماده نباشد، **خودکار** `migrate` و دادهٔ نمونه (`seed_demo`) را اعمال می‌کند و بعد سرور بالا می‌آید. برای ورود به پنل مدیریت یک‌بار این دستور را اجرا کنید:
+
+```bash
+python manage.py createsuperuser      # شماره موبایل + نام + رمز
+```
+
+اگر ترتیب دستی را ترجیح می‌دهید:
+
+```bash
 python manage.py migrate
 python manage.py seed_demo            # محصولات و محتوای نمونه (اختیاری)
 python manage.py createsuperuser      # شماره موبایل + نام + رمز
@@ -15,6 +26,15 @@ python manage.py runserver
 ```
 
 سایت: http://127.0.0.1:8000/ — پنل مدیریت: http://127.0.0.1:8000/admin/
+
+## عیب‌یابی
+
+| خطا | علت و راه‌حل |
+|---|---|
+| `no such table: core_sitesettings` (یا هر جدول دیگری) | دیتابیس ساخته نشده؛ `python manage.py migrate` را در **همان پوشهٔ پروژه** اجرا کنید. (با `runserver` جدید خودکار انجام می‌شود.) |
+| بعد از تغییر شاخه/جابجایی پوشه باز همان خطا را می‌گیرید | فایل `db.sqlite3` قدیمی/ناقص است؛ آن را حذف کنید و دوباره `migrate` بزنید. |
+| `'module' object is not callable` هنگام اجرا | نسخهٔ قدیمی `apps/core/apps.py`؛ ریپو را به‌روز کنید (`git pull`). |
+| قالب/عکس‌ها در حالت production لود نمی‌شوند | `python manage.py collectstatic` بزنید و `staticfiles/` و `media/` را با Nginx سرو کنید. |
 
 ## چه چیزهایی از ادمین قابل کنترل است؟
 
