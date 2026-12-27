@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}علاقه‌مندی‌ها{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>علاقه‌مندی‌های من ❤</h1></div>
+  <div class="grid-products" style="margin-bottom:44px">
+    {% for p in products %}{% include "partials/product_card.html" %}{% empty %}
+    <div class="empty"><i class="fa-solid fa-heart-crack"></i><p>هنوز چیزی به علاقه‌مندی‌ها اضافه نکردی</p><a class="btn btn-primary" href="{% url 'shop:list' %}">مشاهده محصولات</a></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

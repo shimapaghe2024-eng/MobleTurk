@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}تماس با ما{% endblock %}
+{% block content %}
+<div class="hero-band">
+  <h1>تماس با {{ site.store_name }}</h1>
+  <p>هر سوالی داری بپرس؛ تیم پشتیبانی ما {{ site.working_hours }} کنارته.</p>
+</div>
+<div class="container" style="margin-top:34px">
+  <div class="contact-grid">
+    <div class="c-cards">
+      <div class="c-card"><i class="fa-solid fa-phone"></i><b>تلفن فروشگاه</b><span>{{ site.phone }}</span></div>
+      <div class="c-card"><i class="fa-brands fa-whatsapp"></i><b>واتساپ / موبایل</b><span>{{ site.mobile }}</span></div>
+      <div class="c-card"><i class="fa-solid fa-envelope"></i><b>ایمیل</b><span>{{ site.email }}</span></div>
+      <div class="c-card"><i class="fa-solid fa-clock"></i><b>ساعت کاری</b><span>{{ site.working_hours }}</span></div>
+      <div class="c-card" style="grid-column:1/-1"><i class="fa-solid fa-location-dot"></i><b>آدرس شعبه مرکزی</b><span>{{ site.address }}</span></div>
+    </div>
+    <form class="c-form" method="post">
+      {% csrf_token %}
+      <h3><i class="fa-solid fa-paper-plane" style="color:var(--green)"></i> پیام بده به ما</h3>
+      <label class="field"><span>نام و نام خانوادگی</span><input name="name" value="{{ data.name }}" placeholder="مثلاً: سارا محمدی"><small class="err">{{ errors.name }}</small></label>
+      <label class="field"><span>شماره تماس یا ایمیل</span><input name="contact_info" value="{{ data.contact_info }}" placeholder="09xxxxxxxxx"><small class="err">{{ errors.contact_info }}</small></label>
+      <label class="field"><span>موضوع</span><select name="subject">{% for s in subjects %}<option {% if data.subject == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+      <label class="field"><span>متن پیام</span><textarea name="message" rows="4" placeholder="پیامت رو اینجا بنویس...">{{ data.message }}</textarea><small class="err">{{ errors.message }}</small></label>
+      <button class="btn btn-primary w100">ارسال پیام</button>
+    </form>
+  </div>
+  {% if site.map_embed_url %}<div class="map-box"><iframe title="نقشه" src="{{ site.map_embed_url }}" loading="lazy"></iframe></div>{% endif %}
+</div>
+{% endblock %}

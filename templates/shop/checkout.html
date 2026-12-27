@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load ts_tags %}
+{% block title %}تکمیل سفارش{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>اطلاعات ارسال و ثبت سفارش</h1></div>
+  <div class="cart-grid">
+    <form class="cart-list card checkout-form" method="post" id="checkoutForm">
+      {% csrf_token %}
+      {% if errors.stock %}<p class="err" style="font-size:13px">{{ errors.stock }}</p>{% endif %}
+      <div class="g-form">
+        <label class="field"><span>نام گیرنده</span><input name="full_name" value="{{ data.full_name }}"><small class="err">{{ errors.full_name }}</small></label>
+        <label class="field"><span>شماره موبایل</span><input name="phone" inputmode="tel" value="{{ data.phone }}"><small class="err">{{ errors.phone }}</small></label>
+        <label class="field"><span>شهر</span><input name="city" value="{{ data.city }}"><small class="err">{{ errors.city }}</small></label>
+        <label class="field"><span>کد پستی</span><input name="postal_code" inputmode="numeric" value="{{ data.postal_code }}"></label>
+        <label class="field full"><span>آدرس کامل</span><textarea name="address" rows="3">{{ data.address }}</textarea><small class="err">{{ errors.address }}</small></label>
+        <label class="field full"><span>توضیحات (اختیاری)</span><textarea name="note" rows="2" placeholder="مثلاً: زنگ واحد ۴ را بزنید">{{ data.note }}</textarea></label>
+      </div>
+    </form>
+    <aside class="cart-sum">
+      <h3>خلاصه سفارش</h3>
+      {% for i in cart.items %}<div class="sum-row"><span>{{ i.product.name }} × {{ i.qty|fa }}</span><b>{{ i.line_total|price }}</b></div>{% endfor %}
+      {% if cart.discount %}<div class="sum-row disc"><span>سود شما از تخفیف</span><b>{{ cart.discount|price }} تومان</b></div>{% endif %}
+      <div class="sum-row"><span>هزینه ارسال و نصب</span><b>{% if cart.shipping %}{{ cart.shipping|price }} تومان{% else %}رایگان 🎉{% endif %}</b></div>
+      <div class="sum-total"><span>مبلغ قابل پرداخت</span><b>{{ cart.total|price }} تومان</b></div>
+      <button class="btn btn-primary w100" type="submit" form="checkoutForm"><i class="fa-solid fa-check"></i> ثبت نهایی سفارش</button>
+      <a class="btn btn-outline w100" style="margin-top:8px" href="{% url 'shop:cart' %}">بازگشت به سبد خرید</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

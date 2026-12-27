@@ -1,0 +1,29 @@
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" type="button" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    <div class="auth-logo">
+      <span class="logo-mark"><i class="fa-solid fa-couch"></i></span>
+      <b>TURK SOFA</b><small>به خانواده {{ site.store_name }} خوش اومدی</small>
+    </div>
+    <div class="auth-tabs" id="authTabs">
+      <button type="button" data-mode="login">ورود</button>
+      <button type="button" data-mode="register">ثبت‌نام</button>
+    </div>
+    <form id="formLogin" data-ajax-auth="login">
+      {% csrf_token %}
+      <label class="field"><span>شماره موبایل</span><input name="phone" inputmode="tel" placeholder="09xxxxxxxxx"><small class="err" data-err="phone"></small></label>
+      <label class="field"><span>رمز عبور</span><input name="password" type="password" placeholder="••••••••"><small class="err" data-err="password"></small></label>
+      <button class="btn btn-primary w100"><i class="fa-solid fa-right-to-bracket"></i> ورود به حساب</button>
+      <p class="hint">حساب نداری؟ <a data-switch-auth="register">ثبت‌نام کن</a></p>
+    </form>
+    <form id="formRegister" data-ajax-auth="register" hidden>
+      {% csrf_token %}
+      <label class="field"><span>نام و نام خانوادگی</span><input name="full_name" placeholder="مثلاً: علی رضایی"><small class="err" data-err="full_name"></small></label>
+      <label class="field"><span>شماره موبایل</span><input name="phone" inputmode="tel" placeholder="09xxxxxxxxx"><small class="err" data-err="phone"></small></label>
+      <label class="field"><span>رمز عبور</span><input name="password" type="password" placeholder="حداقل ۶ کاراکتر"><small class="err" data-err="password"></small></label>
+      <label class="field"><span>تکرار رمز عبور</span><input name="password2" type="password" placeholder="••••••••"><small class="err" data-err="password2"></small></label>
+      <button class="btn btn-primary w100"><i class="fa-solid fa-user-plus"></i> ساخت حساب کاربری</button>
+      <p class="hint">قبلاً ثبت‌نام کردی؟ <a data-switch-auth="login">وارد شو</a></p>
+    </form>
+  </div>
+</div>

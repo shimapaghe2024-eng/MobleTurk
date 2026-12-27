@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load ts_tags %}
+{% block title %}سفارش ثبت شد{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="empty card" style="margin:40px auto;max-width:640px">
+    <i class="fa-solid fa-circle-check" style="color:var(--green)"></i>
+    <p>سفارشت با موفقیت ثبت شد 🎉</p>
+    <p class="muted">کد پیگیری: <b style="color:var(--green-dark);font-size:18px;direction:ltr;display:inline-block">{{ order.tracking_code }}</b></p>
+    <div style="text-align:right;margin:18px 0">
+      {% for i in order.items.all %}<div class="sum-row"><span>{{ i.name }} × {{ i.quantity|fa }}</span><b>{{ i.line_total|price }}</b></div>{% endfor %}
+      <div class="sum-total"><span>مبلغ نهایی</span><b>{{ order.total|price }} تومان</b></div>
+    </div>
+    <p class="muted">کارشناسان {{ site.store_name }} برای هماهنگی پرداخت و ارسال با شما تماس می‌گیرند.</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:16px">
+      <a class="btn btn-primary" href="{% url 'accounts:profile' %}">سفارش‌های من</a>
+      <a class="btn btn-outline" href="{% url 'shop:list' %}">ادامه خرید</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

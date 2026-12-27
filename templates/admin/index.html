@@ -1,0 +1,28 @@
+{% extends "admin/index.html" %}
+{% load ts_tags %}
+{% block content %}
+<div class="dash">
+  {% for label, value, icon, url in dash_stats %}
+  <a class="dash-card" href="{{ url }}">
+    <i class="fa-solid {{ icon }}"></i>
+    <b>{{ value|fa }}</b>
+    <span>{{ label }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% if recent_orders %}
+<div class="module dash-orders">
+  <table>
+    <caption>آخرین سفارش‌ها</caption>
+    <thead><tr><th>کد</th><th>مشتری</th><th>مبلغ (تومان)</th><th>وضعیت</th><th>تاریخ</th></tr></thead>
+    <tbody>
+    {% for o in recent_orders %}
+      <tr><td><a href="{% url 'admin:shop_order_change' o.pk %}">{{ o.tracking_code }}</a></td><td>{{ o.full_name }}</td>
+          <td>{{ o.total|price }}</td><td>{{ o.get_status_display }}</td><td>{{ o.created_at|jdate:"time" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

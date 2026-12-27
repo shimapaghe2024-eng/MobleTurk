@@ -1,0 +1,52 @@
+{% load static ts_tags %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}فروشگاه اینترنتی مبلمان{% endblock %} | {{ site.store_name }} — TURK SOFA</title>
+<meta name="description" content="{% block meta_description %}{{ site.meta_description }}{% endblock %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body data-auth="{% if user.is_authenticated %}1{% else %}0{% endif %}">
+
+{% include "partials/header.html" %}
+
+<main>{% block content %}{% endblock %}</main>
+
+{% include "partials/footer.html" %}
+{% include "partials/drawer.html" %}
+
+{% if not user.is_authenticated %}{% include "partials/auth_modal.html" %}{% endif %}
+{% block modals %}{% endblock %}
+
+{% csrf_token %}
+<div id="toasts"></div>
+<button id="goTop" aria-label="بازگشت به بالا"><i class="fa-solid fa-arrow-up"></i></button>
+
+{% if messages %}
+{% for m in messages %}<span class="django-msg" hidden data-type="{% if m.tags == 'warning' or m.tags == 'error' %}warn{% else %}ok{% endif %}">{{ m }}</span>{% endfor %}
+{% endif %}
+
+<script>
+window.TS = {
+  urls: {
+    cartAdd: "{% url 'shop:cart_add' 0 %}".replace(/0\/$/, ''),
+    cartUpdate: "{% url 'shop:cart_update' 0 %}".replace(/0\/$/, ''),
+    wish: "{% url 'shop:wishlist_toggle' 0 %}".replace(/0\/$/, ''),
+    suggest: "{% url 'shop:suggest' %}",
+    login: "{% url 'accounts:login' %}",
+    register: "{% url 'accounts:register' %}",
+    newsletter: "{% url 'core:newsletter' %}",
+    upload: "{% url 'gallery:upload' %}",
+    likeBase: "{% url 'gallery:list' %}"
+  },
+  auth: {% if user.is_authenticated %}true{% else %}false{% endif %}
+};
+</script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load ts_tags %}
+{% block title %}{% if category %}{{ category.name }}{% else %}فروشگاه{% endif %}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>{% if category %}{{ category.name }}{% else %}فروشگاه {{ site.store_name }}{% endif %}</h1></div>
+  <div class="toolbar card">
+    <div class="chips">
+      <a class="chip {% if not cat %}active{% endif %}" href="{% url 'shop:list' %}{% if q %}?q={{ q|urlencode }}{% endif %}">همه</a>
+      {% for c in nav_categories %}<a class="chip {% if cat == c.slug %}active{% endif %}" href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+    </div>
+    <div class="toolrow">
+      <span class="muted">{% if q %}نتایج جستجوی «{{ q }}»: {{ total|fa }} کالا{% else %}{{ total|fa }} کالا برای شما پیدا شد{% endif %}</span>
+      <select id="sortSel" data-sort aria-label="مرتب‌سازی">
+        {% for key, label in sort_options %}<option value="{% qs_replace sort=key page='' %}" {% if sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="grid-products">
+    {% for p in page %}{% include "partials/product_card.html" %}{% empty %}
+    <div class="empty"><i class="fa-solid fa-magnifying-glass"></i><p>متأسفانه کالایی پیدا نشد!</p><a class="btn btn-primary" href="{% url 'shop:list' %}">حذف فیلترها</a></div>
+    {% endfor %}
+  </div>
+  {% if page.paginator.num_pages > 1 %}
+  <div class="pagination">
+    {% if page.has_previous %}<a class="pg" href="{% qs_replace page=page.previous_page_number %}"><i class="fa-solid fa-angle-right"></i></a>{% else %}<button class="pg" disabled><i class="fa-solid fa-angle-right"></i></button>{% endif %}
+    {% for n in page.paginator.page_range %}<a class="pg {% if n == page.number %}active{% endif %}" href="{% qs_replace page=n %}">{{ n|fa }}</a>{% endfor %}
+    {% if page.has_next %}<a class="pg" href="{% qs_replace page=page.next_page_number %}"><i class="fa-solid fa-angle-left"></i></a>{% else %}<button class="pg" disabled><i class="fa-solid fa-angle-left"></i></button>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

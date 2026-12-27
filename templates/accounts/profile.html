@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load ts_tags %}
+{% block title %}حساب من{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>حساب کاربری من</h1></div>
+  <div class="cart-grid">
+    <div class="cart-list card" style="padding:20px">
+      <h3 style="margin-bottom:14px"><i class="fa-solid fa-box-open" style="color:var(--green)"></i> سفارش‌های من</h3>
+      {% for o in orders %}
+      <div class="cart-row" style="grid-template-columns:1fr auto;align-items:start">
+        <div>
+          <b style="direction:ltr;display:inline-block">{{ o.tracking_code }}</b> <span class="muted">— {{ o.created_at|jdate:"words" }}</span>
+          <div class="muted" style="margin-top:4px">{% for i in o.items.all %}{{ i.name }} × {{ i.quantity|fa }}{% if not forloop.last %}، {% endif %}{% endfor %}</div>
+          <div style="margin-top:6px"><b>{{ o.total|price }} تومان</b></div>
+        </div>
+        <span class="pbadge" style="position:static;white-space:nowrap">{{ o.get_status_display }}</span>
+      </div>
+      {% empty %}
+      <div class="empty" style="padding:30px"><i class="fa-solid fa-box-open"></i><p>هنوز سفارشی ثبت نکردی</p><a class="btn btn-primary" href="{% url 'shop:list' %}">شروع خرید</a></div>
+      {% endfor %}
+    </div>
+    <aside class="cart-sum">
+      <h3>اطلاعات حساب</h3>
+      <p class="muted" style="margin-bottom:10px">موبایل: <b>{{ user.phone|fa }}</b></p>
+      <form method="post">
+        {% csrf_token %}
+        <label class="field"><span>نام و نام خانوادگی</span><input name="full_name" value="{{ user.full_name }}"></label>
+        <label class="field"><span>ایمیل</span><input name="email" type="email" value="{{ user.email }}"></label>
+        <label class="field"><span>شهر</span><input name="city" value="{{ user.city }}"></label>
+        <label class="field"><span>کد پستی</span><input name="postal_code" value="{{ user.postal_code }}"></label>
+        <label class="field"><span>آدرس</span><textarea name="address" rows="3">{{ user.address }}</textarea></label>
+        <label class="field"><span>رمز عبور جدید (اختیاری)</span><input name="new_password" type="password"></label>
+        <button class="btn btn-primary w100">ذخیره اطلاعات</button>
+      </form>
+      <form method="post" action="{% url 'accounts:logout' %}" style="margin-top:10px">{% csrf_token %}<button class="btn btn-dark w100"><i class="fa-solid fa-right-from-bracket"></i> خروج از حساب</button></form>
+      {% if user.is_staff %}<a class="btn btn-outline w100" style="margin-top:10px" href="/admin/">پنل مدیریت</a>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

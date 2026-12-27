@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load ts_tags %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block meta_description %}{{ product.effective_description|truncatechars:160 }}{% endblock %}
+{% block content %}
+<div class="container" id="pdp" data-id="{{ product.pk }}">
+  <nav class="breadcrumb"><a href="{% url 'core:home' %}">{{ site.store_name }}</a><i class="fa-solid fa-angle-left"></i><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a><i class="fa-solid fa-angle-left"></i><span>{{ product.name }}</span></nav>
+  <div class="pdp-grid">
+    <div class="pdp-gallery">
+      <div class="pdp-main"><img id="pdpMainImg" src="{{ product.main_image_url }}" alt="{{ product.name }}">{% if product.discount_percent %}<span class="off big">{{ product.discount_percent|fa }}٪</span>{% endif %}</div>
+      {% with urls=product.all_image_urls %}{% if urls|length > 1 %}
+      <div class="pdp-thumbs">{% for u in urls %}<button class="pdp-thumb {% if forloop.first %}active{% endif %}" type="button" data-thumb="{{ u }}" aria-label="تصویر {{ forloop.counter }}"><img src="{{ u }}" alt=""></button>{% endfor %}</div>
+      {% endif %}{% endwith %}
+    </div>
+    <div class="pdp-info">
+      <h1>{{ product.name }}</h1>
+      <span class="pdp-en">{{ product.name_en }}</span>
+      <div class="pdp-rate">{% stars product.rating %}<b>{{ product.rating|fa }}</b><span class="muted">({{ product.reviews_count|fa }} دیدگاه) | {{ product.sold_count|price }} فروش موفق</span></div>
+      <div class="price-box">
+        {% if product.discount_percent %}<div class="pb-row"><del>{{ product.price|price }} تومان</del><span class="off" style="position:static">{{ product.discount_percent|fa }}٪</span></div>{% endif %}
+        <div class="pb-final"><strong>{{ product.final_price|price }}</strong><small>تومان</small></div>
+        {% if product.discount_percent %}<div class="pb-save">سود شما از این خرید: <b>{{ product.saving|price }} تومان</b></div>{% endif %}
+      </div>
+      {% if colors %}
+      <div class="pdp-colors"><span>رنگ: <b id="clrName">{{ colors.0.name }}</b></span>
+        <div style="display:flex;gap:9px">{% for c in colors %}<button class="clr {% if forloop.first %}active{% endif %}" type="button" style="background:{{ c.hex_code }}" title="{{ c.name }}" data-color="{{ c.name }}" aria-label="{{ c.name }}"></button>{% endfor %}</div>
+      </div>
+      {% endif %}
+      <div class="pdp-buy">
+        {% if product.in_stock %}
+        <div class="qty"><button type="button" data-qty="-1" aria-label="کاهش"><i class="fa-solid fa-minus"></i></button><b id="pdpQtyVal">۱</b><button type="button" data-qty="1" aria-label="افزایش"><i class="fa-solid fa-plus"></i></button></div>
+        <button class="btn btn-primary pdp-add" type="button" id="pdpAdd"><i class="fa-solid fa-cart-plus"></i> افزودن به سبد خرید</button>
+        {% else %}<button class="btn btn-outline pdp-add" type="button" disabled>ناموجود</button>{% endif %}
+        <button class="iconbtn pdp-fav {% if product.pk in wish_ids %}on{% endif %}" type="button" data-wish="{{ product.pk }}" aria-label="علاقه‌مندی"><i class="fa-{% if product.pk in wish_ids %}solid{% else %}regular{% endif %} fa-heart"></i></button>
+      </div>
+      <ul class="pdp-perks">
+        <li><i class="fa-solid fa-truck-fast"></i> ارسال و نصب رایگان</li>
+        <li><i class="fa-solid fa-shield-halved"></i> ۲۴ ماه ضمانت</li>
+        <li><i class="fa-solid fa-rotate-left"></i> ۱۰ روز مهلت بازگشت</li>
+        <li><i class="fa-solid fa-credit-card"></i> پرداخت امن</li>
+      </ul>
+    </div>
+    <aside class="pdp-side">
+      <div class="promo-card"><i class="fa-solid fa-gift"></i><b>{{ site.promo_title }}</b><span>{{ site.promo_subtitle }}</span><a class="btn btn-cta" href="{% url 'shop:list' %}">مشاهده محصولات</a></div>
+      <div class="seller-card">
+        <div class="sc-row"><span>فروشنده</span><b>{{ site.store_name }}</b></div>
+        <div class="sc-row"><span>عملکرد فروش</span><b class="ok">عالی (۹۸٪)</b></div>
+        <div class="sc-row"><span>سرعت پاسخگویی</span><b class="ok">زیر ۱ ساعت</b></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="pdp-tabs card" id="reviews">
+    <div class="tabs">
+      <button class="tab active" type="button" data-tab="desc">توضیحات</button>
+      <button class="tab" type="button" data-tab="spec">مشخصات</button>
+      <button class="tab" type="button" data-tab="cmt">دیدگاه‌ها ({{ reviews|length|fa }})</button>
+    </div>
+    <div class="tab-body" id="tb-desc">
+      <p class="lead">{{ product.effective_description|linebreaksbr }}</p>
+      {% if product.name_en %}<p>«{{ product.name_en }}» مستقیم از کارخانه‌های ترکیه وارد و توسط تیم فنی {{ site.store_name }} در ۷ مرحله کنترل کیفیت می‌شود.</p>{% endif %}
+    </div>
+    <div class="tab-body" id="tb-spec" hidden>
+      {% for k, v in specs %}<div class="spec-row"><span>{{ k }}</span><b>{{ v }}</b></div>{% empty %}<p class="muted">مشخصاتی ثبت نشده است.</p>{% endfor %}
+    </div>
+    <div class="tab-body" id="tb-cmt" hidden>
+      {% for r in reviews %}<div class="cmt"><div class="cmt-h"><b>{{ r.name }}</b>{% stars r.rating %}</div><p>{{ r.text }}</p></div>{% empty %}<p class="muted">هنوز دیدگاهی ثبت نشده؛ اولین نفر باش!</p>{% endfor %}
+      <form class="cmt-form" method="post" action="{% url 'shop:review' product.pk %}">
+        {% csrf_token %}
+        <b>دیدگاه خود را بنویسید</b>
+        <input name="name" placeholder="نام شما" value="{{ user.full_name }}">
+        <textarea name="text" rows="3" placeholder="نظرت درباره این محصول چیه؟" required></textarea>
+        <button class="btn btn-primary">ثبت دیدگاه</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="suggested">
+    <h3>محصولات پیشنهادی {{ site.store_name }}</h3>
+    <div class="hscroll">{% for p in related %}{% include "partials/product_card.html" %}{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+<div class="modal-overlay" id="galModal">
+  <div class="modal">
+    <button class="modal-close" type="button" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    <h3 style="font-size:17px;margin-bottom:4px"><i class="fa-solid fa-camera" style="color:var(--green)"></i> مبلمان در خانهٔ من</h3>
+    <p class="muted" style="margin-bottom:14px">عکس مبل جدیدت رو توی خونه بفرست تا توی گالری نمایشش بدیم 🏡</p>
+    <form class="g-form" id="galForm" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label class="field full"><span>عکس خانه‌ات</span>
+        <label class="file-box"><i class="fa-solid fa-cloud-arrow-up"></i>انتخاب عکس (حداکثر ۳ مگابایت)<input type="file" name="image" id="guFile" accept="image/*"></label>
+        <img id="guPreview" alt="پیش‌نمایش">
+        <small class="err" data-err="image"></small>
+      </label>
+      <label class="field"><span>نام شما</span><input name="name" value="{{ user.full_name }}" placeholder="نام و نام خانوادگی"><small class="err" data-err="name"></small></label>
+      <label class="field"><span>شهر</span><input name="city" value="{{ user.city }}" placeholder="مثلاً: تهران"><small class="err" data-err="city"></small></label>
+      <label class="field full"><span>کدام مبل رو خریدی؟</span>
+        <select name="product"><option value="">— انتخاب کنید —</option>{% for p in upload_products %}<option value="{{ p.pk }}">{{ p.name }}</option>{% endfor %}</select></label>
+      <label class="field full"><span>توضیح کوتاه</span><input name="caption" maxlength="200" placeholder="مثلاً: سبزیش توی نور روز محشره!"></label>
+      <button class="btn btn-primary full" style="grid-column:1/-1"><i class="fa-solid fa-paper-plane"></i> ارسال برای انتشار</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="lightbox">
+  <div class="lb">
+    <button class="modal-close" type="button" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    <img id="lbImg" alt="عکس مشتری">
+    <div class="lb-bar">
+      <div><b id="lbTitle"></b><span id="lbMeta"></span></div>
+      <button class="btn btn-outline" type="button" id="lbLikeBtn"><i class="fa-regular fa-thumbs-up"></i> <span id="lbLikeCnt">۰</span></button>
+    </div>
+    <button class="lb-arrow lb-prev" type="button" data-lb="-1" aria-label="قبلی"><i class="fa-solid fa-chevron-right"></i></button>
+    <button class="lb-arrow lb-next" type="button" data-lb="1" aria-label="بعدی"><i class="fa-solid fa-chevron-left"></i></button>
+  </div>
+</div>

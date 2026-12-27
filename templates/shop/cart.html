@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load ts_tags %}
+{% block title %}سبد خرید{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>سبد خرید</h1></div>
+  <div class="cart-grid">
+    <div class="cart-list card">
+      {% for i in cart.items %}
+      <div class="cart-row">
+        <a href="{{ i.product.get_absolute_url }}"><img src="{{ i.product.main_image_url }}" alt=""></a>
+        <div>
+          <a class="cr-title" href="{{ i.product.get_absolute_url }}">{{ i.product.name }}</a><span class="muted">{{ i.product.name_en }}{% if i.color %} | رنگ: {{ i.color }}{% endif %}</span>
+          <div class="cr-price">{% if i.product.discount_percent %}<del>{{ i.product.price|price }}</del>{% endif %}<b>{{ i.product.final_price|price }}</b><small>تومان</small></div>
+          <div class="qty sm"><button type="button" data-cart-act="dec" data-id="{{ i.product.pk }}"><i class="fa-solid fa-minus"></i></button><b>{{ i.qty|fa }}</b><button type="button" data-cart-act="inc" data-id="{{ i.product.pk }}"><i class="fa-solid fa-plus"></i></button></div>
+        </div>
+        <button class="cr-del" type="button" data-cart-act="remove" data-id="{{ i.product.pk }}" aria-label="حذف"><i class="fa-solid fa-trash-can"></i></button>
+      </div>
+      {% empty %}
+      <div class="empty"><i class="fa-solid fa-cart-shopping"></i><p>سبد خریدت خالیه!</p><a class="btn btn-primary" href="{% url 'shop:list' %}">شروع خرید</a></div>
+      {% endfor %}
+    </div>
+    {% if cart.items %}
+    <aside class="cart-sum">
+      <h3>خلاصه سفارش</h3>
+      <div class="sum-row"><span>قیمت کالاها ({{ cart.count|fa }} عدد)</span><b>{{ cart.subtotal|price }} تومان</b></div>
+      {% if cart.offer_discount %}<div class="sum-row disc"><span>سود شما از تخفیف</span><b>{{ cart.offer_discount|price }} تومان</b></div>{% endif %}
+      {% if cart.coupon_discount %}<div class="sum-row disc"><span>کد تخفیف ({{ cart.coupon.code }})</span><b>{{ cart.coupon_discount|price }} تومان</b></div>{% endif %}
+      <div class="sum-row"><span>هزینه ارسال و نصب</span><b>{% if cart.shipping %}{{ cart.shipping|price }} تومان{% else %}رایگان 🎉{% endif %}</b></div>
+      <div class="sum-total"><span>مبلغ قابل پرداخت</span><b>{{ cart.total|price }} تومان</b></div>
+      <form method="post" action="{% url 'shop:coupon' %}" class="coupon-form">
+        {% csrf_token %}
+        {% if cart.coupon %}
+        <input type="hidden" name="remove" value="1"><button class="btn btn-outline w100" type="submit">حذف کد تخفیف {{ cart.coupon.code }}</button>
+        {% else %}
+        <div class="coupon-row"><input name="code" placeholder="کد تخفیف" autocomplete="off"><button class="btn btn-dark" type="submit">اعمال</button></div>
+        {% endif %}
+      </form>
+      <a class="btn btn-primary w100" href="{% url 'shop:checkout' %}"><i class="fa-solid fa-credit-card"></i> ادامه و ثبت سفارش</a>
+      <p class="hint-c"><i class="fa-solid fa-shield-halved"></i> تضمین رضایت و بازگشت وجه {{ site.store_name }}</p>
+    </aside>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ts_tags %}
+{% block title %}{{ site.gallery_title }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head center">
+    <h1><i class="fa-solid fa-house-chimney" style="color:var(--green)"></i> {{ site.gallery_title }}</h1>
+    <p class="muted" style="max-width:560px;margin:8px auto 14px">مبل که رسید، یه عکس از خونه‌ت بگیر و بفرست! اینجا می‌بینی که مبل‌های {{ site.store_name }} واقعاً توی خونه‌های مشتری‌ها چطور می‌شینن 🏡</p>
+    <button class="btn btn-primary" type="button" data-open-upload><i class="fa-solid fa-camera"></i> ارسال عکس من</button>
+  </div>
+  <div class="ggrid" id="galleryGrid">
+    {% for g in photos %}
+    <figure class="gcard" data-gid="{{ g.pk }}" data-img="{{ g.image.url }}" data-name="{{ g.name }}" data-meta="{{ g.city }}{% if g.product_label %} | {{ g.product_label }}{% endif %}{% if g.caption %} — {{ g.caption }}{% endif %}" data-likes="{{ g.likes }}" data-liked="{% if g.pk in liked %}1{% else %}0{% endif %}">
+      <img src="{{ g.image.url }}" loading="lazy" alt="عکس {{ g.name }}">
+      <button class="glike {% if g.pk in liked %}on{% endif %}" type="button" data-like="{{ g.pk }}"><i class="fa-{% if g.pk in liked %}solid{% else %}regular{% endif %} fa-heart"></i> <em>{{ g.likes|fa }}</em></button>
+      <figcaption><b>{{ g.name }}</b><span>{{ g.city }}{% if g.product_label %} | {{ g.product_label }}{% endif %}</span></figcaption>
+    </figure>
+    {% empty %}
+    <div class="empty"><i class="fa-solid fa-camera"></i><p>هنوز عکسی منتشر نشده؛ اولین نفر باش!</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block modals %}{% include "partials/gallery_modals.html" %}{% endblock %}

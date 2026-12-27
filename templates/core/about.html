@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load ts_tags %}
+{% block title %}درباره ما{% endblock %}
+{% block content %}
+<div class="hero-band">
+  <h1>{{ site.about_hero_title }}</h1>
+  <p>{{ site.about_hero_text }}</p>
+</div>
+<div class="container">
+  <div class="about-cols">
+    <div>
+      <h2>{{ site.about_story_title }}</h2>
+      {% for para in site.story_paragraphs %}<p>{{ para }}</p>{% endfor %}
+    </div>
+    <img src="{% if site.about_image %}{{ site.about_image.url }}{% else %}{% url 'core:placeholder' 'about1' %}?t={{ site.store_name|urlencode }}{% endif %}" alt="{{ site.store_name }}" loading="lazy">
+  </div>
+  {% if about_stats %}
+  <div class="stats-w">
+    {% for s in about_stats %}<div class="stat"><b data-count="{{ s.number }}" data-suffix="{{ s.suffix }}">{{ s.number|price }}{{ s.suffix }}</b><span>{{ s.title }}</span></div>{% endfor %}
+  </div>
+  {% endif %}
+  {% if values %}
+  <div class="values">
+    {% for v in values %}<div class="value"><i class="fa-solid {{ v.icon }}"></i><b>{{ v.title }}</b><span>{{ v.text }}</span></div>{% endfor %}
+  </div>
+  {% endif %}
+  {% if timeline %}
+  <div class="timeline">
+    {% for t in timeline %}<div class="tl"><b>{{ t.year }}</b><span>{{ t.text }}</span></div>{% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load ts_tags %}
+{% block content %}
+
+{% if slides %}
+<div class="slider" id="slider">
+  {% for s in slides %}
+  <div class="slide {% if forloop.first %}active{% endif %}" style="background-image:{% if s.image %}url('{{ s.image.url }}'){% else %}linear-gradient(135deg,#0a6b3a,#0e8a4a 55%,#141414){% endif %}">
+    <div class="slide-content container"><div class="sc-box">
+      {% if s.tag %}<span class="sc-tag">{{ s.tag }}</span>{% endif %}
+      <h2>{{ s.title }}</h2>
+      {% if s.subtitle %}<p>{{ s.subtitle }}</p>{% endif %}
+      {% if s.button_text %}<a class="btn btn-cta" href="{{ s.link|default:'/shop/' }}">{{ s.button_text }} <i class="fa-solid fa-angle-left"></i></a>{% endif %}
+    </div></div>
+  </div>
+  {% endfor %}
+  {% if slides|length > 1 %}
+  <button class="sl-arrow sl-prev" type="button" data-sl="-1" aria-label="قبلی"><i class="fa-solid fa-chevron-right"></i></button>
+  <button class="sl-arrow sl-next" type="button" data-sl="1" aria-label="بعدی"><i class="fa-solid fa-chevron-left"></i></button>
+  <div class="sl-dots">{% for s in slides %}<button type="button" data-sl-go="{{ forloop.counter0 }}" class="{% if forloop.first %}on{% endif %}" aria-label="اسلاید {{ forloop.counter }}"></button>{% endfor %}</div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if features %}
+<div class="container features">
+  {% for f in features %}<div class="feat"><i class="fa-solid {{ f.icon }}"></i><div><b>{{ f.title }}</b><span>{{ f.subtitle }}</span></div></div>{% endfor %}
+</div>
+{% endif %}
+
+{% if site.show_categories and nav_categories %}
+<section class="container section">
+  <h2 class="sec-title">دسته‌بندی‌های {{ site.store_name }}</h2>
+  <div class="cats-row">
+    {% for c in nav_categories %}<a class="catc" href="{{ c.get_absolute_url }}"><span><i class="fa-solid {{ c.icon }}"></i></span>{{ c.name }}</a>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if site.show_amazing_offer and amazing %}
+<section class="amazing">
+  <div class="container">
+    <div class="amazing-head">
+      <div class="am-title"><i class="fa-solid fa-bolt"></i> پیشنهاد شگفت‌انگیز</div>
+      <div class="cdown" id="cdown"></div>
+      <a class="am-more" href="{% url 'shop:list' %}?sort=cheap">مشاهده همه <i class="fa-solid fa-angle-left"></i></a>
+    </div>
+    <div class="hscroll">{% for p in amazing %}{% include "partials/product_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if banners %}
+<div class="container banners">
+  {% for b in banners %}
+  <a class="banner" href="{{ b.link|default:'/shop/' }}" style="background-image:{% if b.image %}url('{{ b.image.url }}'){% else %}linear-gradient(180deg,#0a6b3a,#0e8a4a 60%,#141414){% endif %}">
+    <div><b>{{ b.title }}</b><span>{{ b.subtitle }}</span></div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if bestsellers %}
+<section class="container section">
+  <div class="sec-head"><h2>پرفروش‌ترین مبل‌ها</h2><a href="{% url 'shop:list' %}?sort=best">مشاهده همه <i class="fa-solid fa-angle-left"></i></a></div>
+  <div class="grid-products">{% for p in bestsellers %}{% include "partials/product_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if site.show_gallery %}
+<section class="container section">
+  <div class="sec-head"><h2><i class="fa-solid fa-house-chimney" style="color:var(--green)"></i> {{ site.gallery_title }}</h2><a href="{% url 'gallery:list' %}">مشاهده همه <i class="fa-solid fa-angle-left"></i></a></div>
+  <p class="muted">{{ site.gallery_intro }}</p>
+  {% if gallery_photos %}
+  <div class="gteaser">
+    {% for g in gallery_photos %}
+    <a href="{% url 'gallery:list' %}"><figure class="gcard">
+      <img src="{{ g.image.url }}" loading="lazy" alt="{{ g.name }}">
+      <figcaption><b>{{ g.name }}</b><span>{{ g.city }}{% if g.product_label %} | {{ g.product_label }}{% endif %}</span></figcaption>
+    </figure></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="center"><button class="btn btn-primary" type="button" data-open-upload><i class="fa-solid fa-camera"></i> عکس خونه‌ی من رو هم بفرستید</button></div>
+</section>
+{% endif %}
+
+{% if brands %}
+<section class="container section">
+  <div class="brands">{% for b in brands %}<span>{{ b.name }}</span>{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if site.show_about_teaser %}
+<section class="about-teaser">
+  <div class="container about-grid">
+    <div>
+      <h2>{{ site.about_teaser_title }}</h2>
+      <p>{{ site.about_teaser_text }}</p>
+      <a class="btn btn-cta" href="{% url 'core:about' %}">بیشتر درباره ما</a>
+    </div>
+    {% if home_stats %}
+    <div class="stats">{% for s in home_stats %}<div class="stat"><b>{{ s.number|price }}{{ s.suffix }}</b><span>{{ s.title }}</span></div>{% endfor %}</div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block modals %}{% if site.show_gallery %}{% include "partials/gallery_modals.html" %}{% endif %}{% endblock %}

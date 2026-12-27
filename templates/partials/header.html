@@ -1,0 +1,70 @@
+{% load ts_tags %}
+<header id="siteHeader">
+  <div class="topbar">
+    <div class="container">
+      <span><i class="fa-solid fa-truck-fast"></i> {{ site.topbar_text }}</span>
+      <span class="tb-links">
+        {% if user.is_authenticated %}<a href="{% url 'accounts:profile' %}">پیگیری سفارش</a>{% else %}<a href="#" data-open-auth="login">پیگیری سفارش</a>{% endif %}
+        <a href="{% url 'core:contact' %}">سوالات متداول</a>
+        <a href="{% url 'core:contact' %}">تماس با ما: {{ site.phone }}</a>
+      </span>
+    </div>
+  </div>
+  <div class="mainbar">
+    <div class="container">
+      <a class="logo" href="{% url 'core:home' %}">
+        {% if site.logo %}<img src="{{ site.logo.url }}" alt="{{ site.store_name }}" style="height:46px;width:auto">
+        {% else %}<span class="logo-mark"><i class="fa-solid fa-couch"></i></span>{% endif %}
+        <span class="logo-text"><b>{{ site.brand_parts.0 }}<span>{{ site.brand_parts.1 }}</span></b><small>{{ site.tagline }}</small></span>
+      </a>
+      <form class="search-wrap" action="{% url 'shop:list' %}" method="get">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input class="searchInput" type="text" name="q" value="{{ q|default:'' }}" autocomplete="off" placeholder="جستجو در بین مدل‌های مبلمان...">
+        <div class="sugg"></div>
+      </form>
+      <div class="actions">
+        {% if user.is_authenticated %}
+          <a class="loginbtn" href="{% url 'accounts:profile' %}"><i class="fa-solid fa-circle-user"></i><span>{{ user.get_short_name }}</span></a>
+        {% else %}
+          <button class="loginbtn" type="button" data-open-auth="login"><i class="fa-regular fa-user"></i><span>ورود | ثبت‌نام</span></button>
+        {% endif %}
+        <a class="iconbtn" href="{% url 'shop:wishlist' %}" aria-label="علاقه‌مندی‌ها"><i class="fa-solid fa-heart"></i><span class="cnt" id="hdWish" {% if wish_count %}style="display:grid"{% endif %}>{{ wish_count|fa }}</span></a>
+        <a class="iconbtn" href="{% url 'shop:cart' %}" aria-label="سبد خرید"><i class="fa-solid fa-cart-shopping"></i><span class="cnt" id="hdCart" {% if cart_count %}style="display:grid"{% endif %}>{{ cart_count|fa }}</span></a>
+        <button class="iconbtn burger" type="button" data-open-drawer aria-label="منو"><i class="fa-solid fa-bars"></i></button>
+      </div>
+    </div>
+  </div>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <button class="mega-btn" id="megaBtn" type="button"><i class="fa-solid fa-bars"></i> دسته‌بندی کالاها <i class="fa-solid fa-angle-down"></i></button>
+      <a class="navlink {% if request.path == '/' %}active{% endif %}" href="{% url 'core:home' %}">خانه</a>
+      <a class="navlink {% if '/shop/' in request.path and 'cart' not in request.path and 'wishlist' not in request.path %}active{% endif %}" href="{% url 'shop:list' %}">فروشگاه</a>
+      <a class="navlink {% if '/gallery/' in request.path %}active{% endif %}" href="{% url 'gallery:list' %}">{{ site.gallery_title }}</a>
+      <a class="navlink {% if '/about/' in request.path %}active{% endif %}" href="{% url 'core:about' %}">درباره ما</a>
+      <a class="navlink {% if '/contact/' in request.path %}active{% endif %}" href="{% url 'core:contact' %}">تماس با ما</a>
+      <span class="nav-phone"><i class="fa-solid fa-headset"></i> {{ site.phone }}</span>
+      <div class="mega" id="megaMenu">
+        <div class="mega-cats">
+          {% for c in nav_categories %}
+          <a class="mega-cat {% if forloop.first %}active{% endif %}" data-cat="{{ c.slug }}" href="{{ c.get_absolute_url }}">
+            <span><i class="fa-solid {{ c.icon }}"></i> {{ c.name }}</span><i class="fa-solid fa-angle-left"></i>
+          </a>
+          {% endfor %}
+        </div>
+        <div class="mega-panel">
+          {% for c in nav_categories %}
+          <div class="mega-pane {% if forloop.first %}on{% endif %}" data-cat="{{ c.slug }}">
+            <div class="mp-col"><h4>زیر‌دسته‌های {{ c.name }}</h4>
+              {% for s in c.subcategories.all %}<a href="{{ c.get_absolute_url }}">{{ s.name }}</a>{% empty %}<a href="{{ c.get_absolute_url }}">همه محصولات {{ c.name }}</a>{% endfor %}
+            </div>
+            <div class="mp-col"><h4>برندهای ترکیه‌ای</h4>
+              {% for b in nav_brands %}<a href="{{ b.link|default:'/shop/' }}" style="direction:ltr;text-align:right">{{ b.name }}</a>{% endfor %}
+            </div>
+            <div class="mp-promo"><i class="fa-solid fa-gift"></i><b>{{ site.promo_title }}</b><span>{{ site.promo_subtitle }}</span><a class="btn btn-cta" href="{% url 'shop:list' %}">شروع خرید</a></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

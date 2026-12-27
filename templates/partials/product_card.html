@@ -1,0 +1,18 @@
+{% load ts_tags %}
+<article class="pcard">
+  <div class="pcard-img">
+    <a href="{{ p.get_absolute_url }}"><img src="{{ p.main_image_url }}" alt="{{ p.name }}" loading="lazy"></a>
+    {% if p.badge %}<span class="pbadge">{{ p.badge }}</span>{% endif %}
+    {% if p.discount_percent %}<span class="off">{{ p.discount_percent|fa }}٪</span>{% endif %}
+    <button class="favbtn {% if p.pk in wish_ids %}on{% endif %}" type="button" data-wish="{{ p.pk }}" aria-label="علاقه‌مندی"><i class="fa-{% if p.pk in wish_ids %}solid{% else %}regular{% endif %} fa-heart"></i></button>
+  </div>
+  <div class="pcard-body">
+    <a class="pcard-title" href="{{ p.get_absolute_url }}">{{ p.name }}</a>
+    <span class="pcard-en">{{ p.name_en }}</span>
+    <div class="pcard-rate">{% stars p.rating %}<span>({{ p.reviews_count|fa }} دیدگاه)</span></div>
+    <div class="pcard-price">
+      <div>{% if p.discount_percent %}<del>{{ p.price|price }}</del>{% endif %}<strong>{{ p.final_price|price }}</strong> <small>تومان</small></div>
+      <button class="addbtn" type="button" data-add-cart="{{ p.pk }}" aria-label="افزودن به سبد"><i class="fa-solid fa-cart-plus"></i></button>
+    </div>
+  </div>
+</article>
