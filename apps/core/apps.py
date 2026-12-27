@@ -10,4 +10,4 @@ class CoreConfig(AppConfig):
 
 class TurkAdminConfig(admin_apps.AdminConfig):
     default = True
-    default_site = "apps.core"
+    default_site = "apps.core.admin_site.TurkAdminSite"
